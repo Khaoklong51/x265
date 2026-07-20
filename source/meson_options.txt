@@ -1,0 +1,22 @@
+option('enable_cet', type: 'boolean', value: false, description: 'Enable Control-flow Enforcement')
+option('enable_numa', type: 'feature', value: 'auto', description: 'Enable libnuma usage (Linux only)')
+option('no_atomics', type: 'boolean', value: false, description: 'Use a slow mutex to replace atomics')
+option('enable_vmaf', type: 'boolean', value: false, description: 'Enable VMAF')
+option('enable_hdr10_plus', type: 'boolean', value: false, description: 'Enable dynamic HDR10 compilation')
+option('checked_build', type: 'boolean', value: false, description: 'Enable run-time sanity checks (debugging)')
+option('winxp_support', type: 'boolean', value: false, description: 'Make binaries compatible with Windows XP and Vista')
+option('detailed_cu_stat', type: 'boolean', value: false, description: 'Enable internal profiling of encoder work')
+option('enable_alpha', type: 'boolean', value: false, description: 'Enable alpha encoding in x265')
+option('enable_mutiview', type: 'boolean', value: false, description: 'Enable Multi-view encoding in HEVC')
+option('enable_scc_ext', type: 'boolean', value: false, description: 'Enable Multi-view encoding in HEVC')
+
+# Bit depth and multilib
+option('bit_depth', type: 'array', choices: ['10', '12'], value: ['10', '12'], description: 'Enalbed bit depth')
+
+# Architecture and Optimizations
+option('enable_assembly', type: 'boolean', value: true, description: 'Enable Assembly optimizations (NASM/GAS)')
+#option('enable_pgo', type: 'combo', choices: ['none', 'generate', 'use'], value: 'none', description: 'Profile Guided Optimization')
+
+# Features
+option('enable_cli', type: 'boolean', value: true, description: 'Build standalone CLI application')
+#option('enable_tests', type: 'boolean', value: false, description: 'Build TestBench executable')

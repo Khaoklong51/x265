@@ -1,0 +1,7 @@
+#ifndef X265_VERSION_H
+#define X265_VERSION_H
+
+#define X265_VERSION @X265_VERSION@
+#define X265_LATEST_TAG @X265_LATEST_TAG@
+
+#endif
