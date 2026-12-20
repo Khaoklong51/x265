@@ -49,7 +49,7 @@
 
 #ifdef __INTEL_COMPILER
 #define COMPILEDBY "[ICC " XSTR(__INTEL_COMPILER) "]"
-#elif  _MSC_VER
+#elif defined(_MSC_VER) && !defined(__clang__)
 #define COMPILEDBY "[MSVC " XSTR(_MSC_VER) "]"
 #endif
 
