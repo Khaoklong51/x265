@@ -18,13 +18,6 @@ if bit_depth.contains('12')
   encoder_cpp_args += ['-DLINKED_12BIT=1']
 endif
 
-# The ONNX include dir and the ONNXRuntime library are provided
-# project-wide via add_project_arguments / add_project_link_arguments
-# (same net effect as CMake's add_definitions + include_directories(SYSTEM)).
-#
-# You only need to add the OpenMP flag if it applies to a single source:
-mlctu_sources = files('mlctu.cpp')
-
 encoder_sources = files(
   'analysis.cpp',
   'api.cpp',
@@ -46,24 +39,25 @@ encoder_sources = files(
   'threadedme.cpp',
   'weightPrediction.cpp',
 )
-mlctu_args = []
+
+# The ONNX include dir and the ONNXRuntime library are provided
+# project-wide via add_project_arguments / add_project_link_arguments
+# (same net effect as CMake's add_definitions + include_directories(SYSTEM)).
+#
+# You only need to add the OpenMP flag if it applies to a single source:
+mlctu_sources = files('mlctu.cpp', 'mlutil.cpp')
 if get_option('enable_mlctupred')
-  if openmp_dep.found()
-    mlctu_args += openmp_dep    # -fopenmp or /openmp
-  endif
-  # Add mlctu_sources to the encoder library with mlctu_args
   encoder_sources += mlctu_sources
-  # ...or build a dedicated static lib and `link_whole` it into encoder_lib.
 endif
 
-encoder_inc = include_directories('.', '../common', '..')
+encoder_inc = [include_directories('.', '../common', '..')] + include
 
 encoder_lib = [
   static_library(
     'encoder_8bit',
     encoder_sources,
     include_directories: encoder_inc,
-    cpp_args: encoder_cpp_args + _8_bits + mlctu_args,
+    cpp_args: encoder_cpp_args + _8_bits,
     dependencies: build_dep,
   ),
 ]
@@ -74,7 +68,7 @@ if bit_depth.contains('12')
       'encoder_12bit',
       encoder_sources,
       include_directories: encoder_inc,
-      cpp_args: compile_args + _12_bits + mlctu_args,
+      cpp_args: compile_args + _12_bits,
       dependencies: build_dep,
     ),
   ]
@@ -86,7 +80,7 @@ if bit_depth.contains('10')
       'encoder_10bit',
       encoder_sources,
       include_directories: encoder_inc,
-      cpp_args: compile_args + _10_bits + mlctu_args,
+      cpp_args: compile_args + _10_bits,
       dependencies: build_dep,
     ),
   ]

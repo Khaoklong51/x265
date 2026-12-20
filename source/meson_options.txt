@@ -1,48 +1,185 @@
-option('enable_cet', type: 'boolean', value: false, description: 'Enable Control-flow Enforcement')
-option('enable_libnuma', type: 'feature', value: 'auto', description: 'Enable libnuma usage (Linux only)')
-option('no_atomics', type: 'boolean', value: false, description: 'Use a slow mutex to replace atomics')
-option('enable_vmaf', type: 'boolean', value: false, description: 'Enable VMAF')
-option('enable_hdr10_plus', type: 'boolean', value: false, description: 'Enable dynamic HDR10 compilation')
-option('checked_build', type: 'boolean', value: false, description: 'Enable run-time sanity checks (debugging)')
-option('winxp_support', type: 'boolean', value: false, description: 'Make binaries compatible with Windows XP and Vista')
-option('detailed_cu_stat', type: 'boolean', value: false, description: 'Enable internal profiling of encoder work')
-option('enable_alpha', type: 'boolean', value: false, description: 'Enable alpha encoding in x265')
-option('enable_mutiview', type: 'boolean', value: false, description: 'Enable Multi-view encoding in HEVC')
-option('enable_scc_ext', type: 'boolean', value: false, description: 'Enable Multi-view encoding in HEVC')
-option('enable_coopslice_false_sharing_reduction', type: 'boolean', value: false, description: 'Align cooperative lookahead slices and retry helper recruitment')
-option('enable_mlctupred', type: 'boolean', value: false,
-       description: 'Enable ML based CTU Partition Prediction')
+option(
+  'enable_cet',
+  type: 'boolean',
+  value: false,
+  description: 'Enable Control-flow Enforcement',
+)
+option(
+  'enable_libnuma',
+  type: 'feature',
+  value: 'auto',
+  description: 'Enable libnuma usage (Linux only)',
+)
+option(
+  'no_atomics',
+  type: 'boolean',
+  value: false,
+  description: 'Use a slow mutex to replace atomics',
+)
+option(
+  'enable_vmaf', 
+  type: 'boolean', 
+  value: false, 
+  description: 'Enable VMAF',
+)
+option(
+  'enable_hdr10_plus',
+  type: 'boolean',
+  value: false,
+  description: 'Enable dynamic HDR10 compilation',
+)
+option(
+  'checked_build',
+  type: 'boolean',
+  value: false,
+  description: 'Enable run-time sanity checks (debugging)',
+)
+option(
+  'winxp_support',
+  type: 'boolean',
+  value: false,
+  description: 'Make binaries compatible with Windows XP and Vista',
+)
+option(
+  'detailed_cu_stat',
+  type: 'boolean',
+  value: false,
+  description: 'Enable internal profiling of encoder work',
+)
+option(
+  'enable_alpha',
+  type: 'boolean',
+  value: false,
+  description: 'Enable alpha encoding in x265',
+)
+option(
+  'enable_mutiview',
+  type: 'boolean',
+  value: false,
+  description: 'Enable Multi-view encoding in HEVC',
+)
+option(
+  'enable_scc_ext',
+  type: 'boolean',
+  value: false,
+  description: 'Enable Multi-view encoding in HEVC',
+)
+option(
+  'enable_coopslice_false_sharing_reduction',
+  type: 'boolean',
+  value: false,
+  description: 'Align cooperative lookahead slices and retry helper recruitment',
+)
+option(
+  'enable_mlctupred',
+  type: 'boolean',
+  value: false,
+  description: 'Enable ML based CTU Partition Prediction',
+)
 
-option('onnxruntime_dir', type: 'string', value: '',
-       description: 'Path to ONNX Runtime install (required when enable_mlctupred=true)')
+option(
+  'onnxruntime_dir',
+  type: 'string',
+  value: '',
+  description: 'Path to ONNX Runtime install (required when enable_mlctupred=true)',
+)
 
-option('ml_model_install_dir', type: 'string', value: 'share/x265/models',
-       description: 'Install location of the ML CTU prediction models')
+option(
+  'ml_model_install_dir',
+  type: 'string',
+  value: 'share/x265/models',
+  description: 'Install location of the ML CTU prediction models',
+)
 
 # Bit depth and multilib
-option('bit_depth', type: 'array', choices: ['10', '12'], value: ['10', '12'], description: 'Enabled bit depth')
+option(
+  'bit_depth',
+  type: 'array',
+  choices: ['10', '12'],
+  value: ['10', '12'],
+  description: 'Enabled bit depth',
+)
 
 # Architecture and Optimizations
-option('enable_assembly', type: 'boolean', value: true, description: 'Enable Assembly optimizations (NASM/GAS)')
-#option('enable_pgo', type: 'combo', choices: ['none', 'generate', 'use'], value: 'none', description: 'Profile Guided Optimization')
+option(
+  'enable_assembly',
+  type: 'boolean',
+  value: true,
+  description: 'Enable Assembly optimizations (NASM/GAS)',
+)
 
 # Features
-option('enable_cli', type: 'boolean', value: true, description: 'Build standalone CLI application')
+option(
+  'enable_cli',
+  type: 'boolean',
+  value: true,
+  description: 'Build standalone CLI application',
+)
 #option('enable_tests', type: 'boolean', value: false, description: 'Build TestBench executable')
 
 # ARM options
-option('aarch64_warnnings_as_errors', type: 'boolean', value: false, description: 'Build with -Werror for AArch64 Intrinsics files')
-option('aarch64_runtime_cpu_detect', type: 'boolean', value: true, description: 'Enable AArch64 run-time CPU feature detection')
-option('enable_neon', type: 'boolean', value: true, description: 'Enable Neon')
-option('enable_neon_dotprod', type: 'boolean', value: true, description: 'Enable Neon DotProd')
-option('enable_neon_i8mm', type: 'boolean', value: true, description: 'Enable Neon I8MM')
-option('enable_sve', type: 'boolean', value: true, description: 'Enable SVE')
-option('enable_sve2', type: 'boolean', value: true, description: 'Enable SVE2')
-option('enable_sve2_bitperm', type: 'boolean', value: true, description: 'Enable SVE2 BitPerm')
+option(
+  'aarch64_warnnings_as_errors',
+  type: 'boolean',
+  value: false,
+  description: 'Build with -Werror for AArch64 Intrinsics files',
+)
+option(
+  'aarch64_runtime_cpu_detect',
+  type: 'boolean',
+  value: true,
+  description: 'Enable AArch64 run-time CPU feature detection',
+)
+option(
+  'enable_neon', 
+  type: 'boolean', 
+  value: true, 
+  description: 'Enable Neon'
+)
+option(
+  'enable_neon_dotprod',
+  type: 'boolean',
+  value: true,
+  description: 'Enable Neon DotProd',
+)
+option(
+  'enable_neon_i8mm', 
+  type: 'boolean', 
+  value: true, 
+  description: 'Enable Neon I8MM',
+)
+option(
+  'enable_sve', 
+  type: 'boolean', 
+  value: true, 
+  description: 'Enable SVE',
+)
+option(
+  'enable_sve2', 
+  type: 'boolean', 
+  value: true, 
+  description: 'Enable SVE2',
+)
+option(
+  'enable_sve2_bitperm',
+  type: 'boolean',
+  value: true,
+  description: 'Enable SVE2 BitPerm',
+)
 
 # RISCV64 options
-option('riscv64_runtime_cpu_detect', type: 'boolean', value: true, description: 'Enable RISCV64 run-time CPU feature detection')
+option(
+  'riscv64_runtime_cpu_detect',
+  type: 'boolean',
+  value: true,
+  description: 'Enable RISCV64 run-time CPU feature detection',
+)
 option('enable_rvv', type: 'boolean', value: true, description: 'Enable RVV')
 
 # loongarch options
-option('loongarch64_runtime_cpu_detect', type: 'boolean', value: true, description: 'Enable LOONGARCH64 run-time CPU feature detection')
+option(
+  'loongarch64_runtime_cpu_detect',
+  type: 'boolean',
+  value: true,
+  description: 'Enable LOONGARCH64 run-time CPU feature detection',
+)

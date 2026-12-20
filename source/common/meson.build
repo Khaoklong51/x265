@@ -10,10 +10,6 @@ if have_nasm
   add_languages('nasm', native: false)
 endif
 
-if have_nasm
-  compile_args += ['-DENABLE_ASSEMBLY']
-endif
-
 _12_bits = ['-DHIGH_BIT_DEPTH', '-DX265_DEPTH=12', '-DX265_NS=x265_12bit']
 _10_bits = ['-DHIGH_BIT_DEPTH', '-DX265_DEPTH=10', '-DX265_NS=x265_10bit']
 _8_bits = ['-DX265_DEPTH=8', '-DEXPORT_C_API', '-DX265_NS=x265']
@@ -48,6 +44,7 @@ _12bit_source = [files()]
 # path so x86inc.asm/x86util.asm resolve. These apply to every bit depth,
 # so they go on the nasm language globally rather than being repeated per
 # target.
+nasm_common_args = []
 if have_nasm
   nasm_common_args = ['-DARCH_X86_64=@0@'.format(target_cpu == 'x86_64' ? 1 : 0)]
   if get_option('b_staticpic') or get_option('default_library') != 'static'
@@ -132,9 +129,11 @@ if get_option('enable_assembly') and ['x86', 'x86_64'].contains(target_cpu)
   _10bit_source += c_srcs + a_srcs + a_srcs_hbd
   _12bit_source += c_srcs + a_srcs + a_srcs_hbd
 endif
+
 if gcc_family.contains(cpp.get_id())
   compile_args += ['-Wno-narrowing']
 endif
+
 if have_nasm
   if target_cpu == 'x86_64'
     compile_args += ['-DX265_ARCH_X86=1', '-DX86_64=1']
@@ -185,9 +184,26 @@ common_sources = files(
 
 common_sources += winxp_source
 
-conmon_inc = include_directories('.', '../encoder', '..')
+conmon_inc = [include_directories('.', '../encoder', '..')] + include
 
-common_lib = [
+common_lib = []
+
+if get_option('enable_assembly') and ['x86', 'x86_64'].contains(target_cpu)
+  subdir('x86')
+  common_lib += x86_lib
+endif
+
+if get_option('enable_assembly') and target_cpu == 'arm'
+  subdir('arm')
+  common_lib += [arm_lib]
+endif
+
+if get_option('enable_assembly') and target_cpu == 'aarch64'
+  subdir('aarch64')
+  common_lib += aarch64_lib
+endif
+
+common_lib += [  
   static_library(
     'common_8bit',
     common_sources + _8bit_source,
@@ -197,130 +213,6 @@ common_lib = [
     dependencies: build_dep,
   ),
 ]
-
-if ['x86', 'x86_64'].contains(target_cpu)
-  avx2_compile_args = []
-  if gcc_family.contains(cpp.get_id())
-    avx2_compile_args += ['-mavx2']
-  elif msvc_compiler.contains(cpp.get_id())
-    avx2_compile_args += ['/arch:AVX2']
-  endif
-  sse3_compile_args = []
-  if gcc_family.contains(cpp.get_id())
-    sse3_compile_args += ['-msse3']
-  elif msvc_compiler.contains(cpp.get_id())
-    sse3_compile_args += ['/arch:SSE2']
-  endif
-  ssee3_compile_args = []
-  if gcc_family.contains(cpp.get_id())
-    ssee3_compile_args += ['-mssse3']
-  elif msvc_compiler.contains(cpp.get_id())
-    ssee3_compile_args += ['/arch:SSE2']
-  endif
-  sse41_compile_args = []
-  if gcc_family.contains(cpp.get_id())
-    sse41_compile_args += ['-msse4.1']
-  elif msvc_compiler.contains(cpp.get_id())
-    sse41_compile_args += ['/arch:SSE2']
-  endif
-endif
-
-if ['x86', 'x86_64'].contains(target_cpu)
-  common_lib += [
-    static_library(
-      'common_avx2_8bit',
-      avx2_srcs,
-      include_directories: conmon_inc,
-      cpp_args: compile_args + avx2_compile_args + _8_bits,
-      dependencies: build_dep,
-    ),
-    static_library(
-      'common_sse3_8bit',
-      sse3_srcs,
-      include_directories: conmon_inc,
-      cpp_args: compile_args + sse3_compile_args + _8_bits,
-      dependencies: build_dep,
-    ),
-    static_library(
-      'common_ssee3_8bit',
-      ssee3_srcs,
-      include_directories: conmon_inc,
-      cpp_args: compile_args + ssee3_compile_args + _8_bits,
-      dependencies: build_dep,
-    ),
-    static_library(
-      'common_sse41_8bit',
-      sse41_srcs,
-      include_directories: conmon_inc,
-      cpp_args: compile_args + sse41_compile_args + _8_bits,
-      dependencies: build_dep,
-    ),
-  ]
-  if bit_depth.contains('10')
-    common_lib += [
-      static_library(
-        'common_avx2_10bit',
-        avx2_srcs,
-        include_directories: conmon_inc,
-        cpp_args: compile_args + avx2_compile_args + _10_bits,
-        dependencies: build_dep,
-      ),
-      static_library(
-        'common_sse3_10bit',
-        sse3_srcs,
-        include_directories: conmon_inc,
-        cpp_args: compile_args + sse3_compile_args + _10_bits,
-        dependencies: build_dep,
-      ),
-      static_library(
-        'common_ssee3_10bit',
-        ssee3_srcs,
-        include_directories: conmon_inc,
-        cpp_args: compile_args + ssee3_compile_args + _10_bits,
-        dependencies: build_dep,
-      ),
-      static_library(
-        'common_sse41_10bit',
-        sse41_srcs,
-        include_directories: conmon_inc,
-        cpp_args: compile_args + sse41_compile_args + _10_bits,
-        dependencies: build_dep,
-      ),
-    ]
-  endif
-  if bit_depth.contains('12')
-    common_lib += [
-      static_library(
-        'common_avx2_12bit',
-        avx2_srcs,
-        include_directories: conmon_inc,
-        cpp_args: compile_args + avx2_compile_args + _12_bits,
-        dependencies: build_dep,
-      ),
-      static_library(
-        'common_sse3_12bit',
-        sse3_srcs,
-        include_directories: conmon_inc,
-        cpp_args: compile_args + sse3_compile_args + _12_bits,
-        dependencies: build_dep,
-      ),
-      static_library(
-        'common_ssee3_12bit',
-        ssee3_srcs,
-        include_directories: conmon_inc,
-        cpp_args: compile_args + ssee3_compile_args + _12_bits,
-        dependencies: build_dep,
-      ),
-      static_library(
-        'common_sse41_12bit',
-        sse41_srcs,
-        include_directories: conmon_inc,
-        cpp_args: compile_args + sse41_compile_args + _12_bits,
-        dependencies: build_dep,
-      ),
-    ]
-  endif
-endif
 
 if bit_depth.contains('10')
   common_lib += [

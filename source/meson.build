@@ -9,6 +9,7 @@ project(
     'optimization=3',
     'warning_level=2',
   ],
+  meson_version: '>=1.3.0',
 )
 
 cpp = meson.get_compiler('cpp')
@@ -35,75 +36,57 @@ endif
 
 add_project_arguments(
   '-DX265_VERSION=' + x265_version,
-  language: 'cpp',
+  language: ['cpp', 'c',],
 )
 
 # X265_BUILD must be incremented each time the public API is changed
 x265_build = 224
-add_project_arguments('-Dx265_build=' + x265_build.to_string(), language: 'cpp')
-
-
-config = configuration_data()
-
-config.set('X265_BUILD', x265_build)
-config.set('ENABLE_ALPHA', 0)
-config.set('ENABLE_MULTIVIEW', 0)
-config.set('ENABLE_SCC_EXT', 0)
-
-x265_config_h = configure_file(
-  input: 'x265_config.h.in',
-  output: 'x265_config.h',
-  configuration: config,
-)
-
-install_data(
-  x265_config_h,
-  install_dir: get_option('includedir'),
-)
+add_project_arguments('-Dx265_build=' + x265_build.to_string(), language: ['cpp', 'c',])
 
 x64_family = ['x86_64', 'aarch64', 'ppc64', 'ppc64le', 'riscv64', 'loongarch64', 's390x']
 
 if ['x86', 'x86_64'].contains(target_cpu)
   message('Detected x86 target processor')
-  add_project_arguments('-DX265_ARCH_X86', language: 'cpp')
+  add_project_arguments('-DX265_ARCH_X86', language: ['cpp', 'c',])
   if target_cpu == 'x86_64'
     message('Detected x86_64 target processor')
-    add_project_arguments('-DX86_64', language: 'cpp')
+    add_project_arguments('-DX86_64', language: ['cpp', 'c',])
   endif
 elif ['ppc', 'ppc64'].contains(target_cpu)
   message('Detected POWER target processor')
-  add_project_arguments('-DX265_ARCH_POWER', language: 'cpp')
+  add_project_arguments('-DX265_ARCH_POWER', language: ['cpp', 'c',])
   if target_cpu == 'ppc64'
     message('Detected POWER PPC64 target processor')
-    add_project_arguments('-DPPC64', language: 'cpp')
+    add_project_arguments('-DPPC64', language: ['cpp', 'c',])
   endif
 elif target_cpu == 'arm'
   message('Detected ARM target processor')
-  add_project_arguments('-DX265_ARCH_ARM', '-DHAVE_ARMV6', language: 'cpp')
+  add_project_arguments('-DX265_ARCH_ARM', '-DHAVE_ARMV6', language: ['cpp', 'c',])
 elif target_cpu == 'aarch64'
   message('Detected ARM64 target processor')
-  add_project_arguments('-DX265_ARCH_ARM64', language: 'cpp')
-  aarch64_neon_flag = ['-march=armv8-a']
-  aarch64_neon_dotprog_flag = ['-march=armv8.2-a+dotprod']
-  aarch64_neon_i8mm_flag = ['-march=armv8.2-a+dotprod+i8mm']
-  aarch64_sve_flag = ['-march=armv8.2-a+dotprod+i8mm+sve']
-  aarch64_sve2_flag = ['-march=armv9-a+i8mm+sve2']
-  aarch64_sve2_bitperm_flag = ['-march=armv9-a+i8mm+sve2-bitperm']
+  add_project_arguments('-DX265_ARCH_ARM64', language: ['cpp', 'c',])
 elif target_cpu == 'riscv64'
   message('Detected RISCV64 target processor')
-  add_project_arguments('-DX265_ARCH_RISCV64', language: 'cpp')
+  add_project_arguments('-DX265_ARCH_RISCV64', language: ['cpp', 'c',])
   riscv64_intrinsic_flag = ['-march=rv64gcv']
 elif target_cpu == 'loongarch64'
   message('Detected LOONGARCH64 target processor')
-  add_project_arguments('-DLOONGARCH64', '-DX265_ARCH_LOONGARCH64', language: 'cpp')
+  add_project_arguments('-DLOONGARCH64', '-DX265_ARCH_LOONGARCH64', language: ['cpp', 'c',])
 endif
 
 if get_option('enable_coopslice_false_sharing_reduction')
-  add_project_arguments('-DX265_ENABLE_COOPSLICE_FALSE_SHARING_REDUCTION', language: 'cpp')
+  add_project_arguments('-DX265_ENABLE_COOPSLICE_FALSE_SHARING_REDUCTION', language: ['cpp', 'c',])
 endif
 
 if (target_cpu in x64_family and get_option('enable_cet')) or (target_system == 'openbsd')
-  add_project_arguments('-DENABLE_CET', language: 'cpp')
+  add_project_arguments('-DENABLE_CET', language: ['cpp', 'c',])
+endif
+
+if get_option('enable_assembly')
+  add_project_arguments(
+    '-DENABLE_ASSEMBLY',
+    language: ['cpp', 'c',],
+  )
 endif
 
 build_dep = []
@@ -117,16 +100,16 @@ if unix_system.contains(target_system)
   build_dep += dependency('dl', required: false)
   build_dep += dependency('numa', required: get_option('enable_libnuma'))
   if get_option('no_atomics')
-    add_project_arguments('-DNO_ATOMICS', language: 'cpp')
+    add_project_arguments('-DNO_ATOMICS', language: ['cpp', 'c',])
   endif
   if get_option('enable_vmaf')
     build_dep += dependency('vmaf')
-    add_project_arguments('-DENABLE_LIBVMAF', language: 'cpp')
+    add_project_arguments('-DENABLE_LIBVMAF', language: ['cpp', 'c',])
   endif
 endif
 
 if target_system == 'darwin'
-  add_project_arguments('-DMACOS', language: 'cpp')
+  add_project_arguments('-DMACOS', language: ['cpp', 'c',])
 endif
 
 include = [include_directories('common', 'encoder')]
@@ -140,9 +123,9 @@ if msvc_compiler.contains(cpp.get_id())
       '/MP',
     ],
   )
-  add_project_arguments(supported_args, language: 'cpp')
+  add_project_arguments(supported_args, language: ['cpp', 'c',])
   # disable Microsofts suggestions for proprietary secure APIs
-  add_project_arguments('/D_CRT_SECURE_NO_WARNINGS', language: 'cpp')
+  add_project_arguments('/D_CRT_SECURE_NO_WARNINGS', language: ['cpp', 'c',])
   if cpp.version().version_compare('<19.14') and cpp.get_id() == 'msvc'
     error(
       'Visual Studio 2017 15.7 (MSVC 19.14) or newer is required to build x265 with C++17',
@@ -154,60 +137,29 @@ if msvc_compiler.contains(cpp.get_id())
 endif
 
 if cpp.has_header('inttypes.h')
-  add_project_arguments('-DHAVE_INT_TYPES_H', language: 'cpp')
+  add_project_arguments('-DHAVE_INT_TYPES_H', language: ['cpp', 'c',])
 endif
 
 gcc_family = ['intel', 'gcc', 'clang', 'xc32-gcc']
 
 if gcc_family.contains(cpp.get_id())
-  add_project_arguments('-Wshadow', language: 'cpp')
-  add_project_arguments('-D__STDC_LIMIT_MACROS', language: 'cpp')
+  add_project_arguments('-Wshadow', language: ['cpp', 'c',])
+  add_project_arguments('-D__STDC_LIMIT_MACROS', language: ['cpp', 'c',])
   if cpp.get_id() == 'gcc'
-    add_project_arguments('-Wno-class-memaccess', language: 'cpp')
+    add_project_arguments('-Wno-class-memaccess', language: ['cpp', 'c',])
   endif
-  # if target_cpu == ' arm' and meson.is_cross_build()
-  #   add_project_arguments(
-  #     '-march=armv6 -mfloat-abi=soft -mfpu=vfp -marm -fPIC',
-  #     language: 'cpp'
-  #   )
-  # elif target_cpu == ' arm'
-  #   build_dep += dependency('Neon')
-  #   if cpp.compiles('''
-  #   #include <arm_neon.h>
-  #   int main(void) {
-  #     uint8x8_t v = vdup_n_u8(0);
-  #     return vget_lane_u8(v, 0);
-  #   }
-  #   ''')
-  #     add_project_arguments(
-  #       '-mcpu=native -mfloat-abi=hard -mfpu=neon -marm',
-  #       language: 'cpp'
-  #     )
-  #     add_project_arguments(
-  #       '-DHAVE_NEON',
-  #       language: 'cpp'
-  #     )
-  #   else
-  #     add_project_arguments(
-  #       '-mcpu=native -mfloat-abi=hard -mfpu=vfp -marm',
-  #       language: 'cpp'
-  #     )
-  #   endif
-  # endif
-  # if target_cpu == 'aarch64'
-
 endif
 
 if cpp.has_header_symbol('sys/auxv.h', 'getauxval')
-  add_project_arguments('-DHAVE_GETAUXVAL', language: 'cpp')
+  add_project_arguments('-DHAVE_GETAUXVAL', language: ['cpp', 'c',])
 endif
 
 if cpp.has_header_symbol('sys/auxv.h', 'elf_aux_info')
-  add_project_arguments('-DHAVE_ELF_AUX_INFO', language: 'cpp')
+  add_project_arguments('-DHAVE_ELF_AUX_INFO', language: ['cpp', 'c',])
 endif
 
 if get_option('checked_build')
-  add_project_arguments('-DCHECKED_BUILD', language: 'cpp')
+  add_project_arguments('-DCHECKED_BUILD', language: ['cpp', 'c',])
 endif
 
 is_win32 = ['windows', 'cygwin'].contains(target_system)
@@ -218,11 +170,11 @@ if is_win32 and get_option('winxp_support')
   add_project_arguments(
     '-D_WIN32_WINNT=_WIN32_WINNT_WINXP',
     '-D_WIN32_WINNT_WIN7=0x0601',
-    language: 'cpp',
+    language: ['cpp', 'c',],
   )
 elif is_win32
   # default to targeting Windows 7 for the NUMA APIs
-  add_project_arguments('-D_WIN32_WINNT=_WIN32_WINNT_WIN7', language: 'cpp')
+  add_project_arguments('-D_WIN32_WINNT=_WIN32_WINNT_WIN7', language: ['cpp', 'c',])
 endif
 
 if get_option('enable_mlctupred')
@@ -232,7 +184,7 @@ if get_option('enable_mlctupred')
   onnx_root = get_option('onnxruntime_dir')
   if onnx_root == ''
     error(
-      'ENABLE_MLCTUPRED requires ONNX Runtime (set -Donnxruntime_dir=/path or export ONNXRUNTIME_DIR)',
+      'enable_mlctupred requires ONNX Runtime (set -Donnxruntime_dir=/path)',
     )
   endif
 
@@ -240,17 +192,15 @@ if get_option('enable_mlctupred')
   if not fs.is_dir(onnx_inc_dir)
     error('ONNX Runtime include dir not found: ' + onnx_inc_dir)
   endif
-  include += [include_directories(onnx_inc_dir, is_system: true)]
+  include += [include_directories(onnx_inc_dir)]
 
 
   onnx_lib_dirs = [onnx_root / 'lib', onnx_root / 'lib64', onnx_root / 'bin']
   onnx_lib = cpp.find_library('onnxruntime', dirs: onnx_lib_dirs, required: true)
 
   message('ML CTU Pred: ONNX Runtime found')
-  message('  Include: ' + onnx_inc_dir)
-  message('  Library: ' + onnx_lib.name())
 
-  add_project_arguments('-DENABLE_MLCTUPRED', language: 'cpp')
+  add_project_arguments('-DENABLE_MLCTUPRED', language: ['cpp', 'c',])
   build_dep += onnx_lib
 
   prefix = get_option('prefix')
@@ -261,16 +211,21 @@ if get_option('enable_mlctupred')
   if not fs.is_absolute(ml_model_install_full)
     ml_model_install_full = prefix / ml_model_install_full
   endif
+  ml_model_install_full = ml_model_install_full.replace('\\', '/')
 
   # Equivalent of file(RELATIVE_PATH ...)
-  ml_rel_bin = fs.relative_to(ml_model_install_full, bindir)
-  ml_rel_lib = fs.relative_to(ml_model_install_full, libdir)
+  # fs.relative_to() returns backslash paths on Windows; backslashes
+  # inside a C string literal are escape characters, so \x265 becomes
+  # a hex escape and \s / \m become unknown escapes.  Convert to
+  # forward slashes — Windows accepts them and they need no escaping.
+  ml_rel_bin = fs.relative_to(ml_model_install_full, bindir).replace('\\', '/')
+  ml_rel_lib = fs.relative_to(ml_model_install_full, libdir).replace('\\', '/')
 
   add_project_arguments(
     '-DX265_ML_MODEL_INSTALL_DIR="' + ml_model_install_full + '"',
     '-DX265_ML_MODEL_REL_BIN_DIR="' + ml_rel_bin + '"',
     '-DX265_ML_MODEL_REL_LIB_DIR="' + ml_rel_lib + '"',
-    language: 'cpp',
+    language: ['cpp', 'c',],
   )
 
   # ----- Install the .onnx models ---------------------------------------
@@ -309,10 +264,12 @@ if get_option('enable_mlctupred')
     endforeach
   endif
 
-  # ----- OpenMP (only mlctu.cpp actually uses it) -----------------------
-  # Set `openmp_dep` and use it on the mlctu.cpp source in encoder/meson.build:
-  #     mlctu_args = ['-fopenmp']  # or use openmp_dep as a dependency
-  openmp_dep = dependency('openmp', required: true)
+  # OpenMP — apply only to C++ compilation. Using dependency('openmp')
+  # and putting it in build_dep would forward -fopenmp to nasm, which
+  # interprets -f as its output-format flag and errors out.
+  openmp_args = cpp.get_supported_arguments(['-fopenmp', '/openmp'])
+  add_project_arguments(openmp_args, language: 'cpp')
+  add_project_link_arguments(openmp_args, language: 'cpp')
 endif
 
 supported_args = cpp.get_supported_arguments(
@@ -326,23 +283,41 @@ supported_args = cpp.get_supported_arguments(
   ],
 )
 
-add_project_arguments(supported_args, language: 'cpp')
+add_project_arguments(supported_args, language: ['cpp', 'c',])
+
+config = configuration_data()
+
+config.set('X265_BUILD', x265_build)
+config.set('ENABLE_ALPHA', 0)
+config.set('ENABLE_MULTIVIEW', 0)
+config.set('ENABLE_SCC_EXT', 0)
 
 if get_option('detailed_cu_stat')
-  add_project_arguments('-DDETAILED_CU_STATS', language: 'cpp')
+  add_project_arguments('-DDETAILED_CU_STATS', language: ['cpp', 'c',])
 endif
 
 if get_option('enable_alpha')
-  add_project_arguments('-DENABLE_ALPHA', language: 'cpp')
+  config.set('ENABLE_ALPHA', 1)
 endif
 
 if get_option('enable_mutiview')
-  add_project_arguments('-DENABLE_MULTIVIEW=1', language: 'cpp')
+  config.set('ENABLE_MULTIVIEW', 1)
 endif
 
 if get_option('enable_scc_ext')
-  add_project_arguments('-DENABLE_SCC_EXT', language: 'cpp')
+  config.set('ENABLE_SCC_EXT', 1)
 endif
+
+x265_config_h = configure_file(
+  input: 'x265_config.h.in',
+  output: 'x265_config.h',
+  configuration: config,
+)
+
+install_data(
+  x265_config_h,
+  install_dir: get_option('includedir'),
+)
 
 cli_sources = files(
   'input/input.cpp',

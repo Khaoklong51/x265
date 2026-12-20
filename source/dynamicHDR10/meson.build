@@ -2,7 +2,7 @@ hdr10_args = ['-DENABLE_HDR10_PLUS']
 
 if gcc_family.contains(cpp.get_id())
   hdr10_args += ['-D__STDC_LIMIT_MACROS']
-  if target_system == 'windows'
+  if target_system == 'windows' and cpp.has_argument('-mpreferred-stack-boundary=2')
     hdr10_args += ['-mpreferred-stack-boundary=2']
   endif
 endif
