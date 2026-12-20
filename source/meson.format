@@ -1,0 +1,4 @@
+max_line_length = 90
+indent_by = '  '
+insert_final_newline= true
+sort_files = true
