@@ -28,7 +28,7 @@ _12_bits_nasm = ['-DHIGH_BIT_DEPTH=1', '-DBIT_DEPTH=12', '-DX265_NS=x265_12bit']
 _10_bits_nasm = ['-DHIGH_BIT_DEPTH=1', '-DBIT_DEPTH=10', '-DX265_NS=x265_10bit']
 _8_bits_nasm = ['-DHIGH_BIT_DEPTH=0', '-DBIT_DEPTH=8', '-DX265_NS=x265']
 
-have_strtok_r = cpp.has_function('strtok_r', prefix: '#include <string.h>')
+have_strtok_r = cpp.has_header_symbol('string.h', 'strtok_r')
 
 if have_strtok_r
   compile_args += ['-DHAVE_STRTOK_R=1']
