@@ -396,11 +396,7 @@ endif
 
 if get_option('enable_cli')
   cli_link = {}
-  if target_system == 'windows'
-    cli_link += {'link_whole': x265_lib_link}    # static link needed on Windows
-  else
-    cli_link += {'link_with': x265_lib}    # shared works on Unix
-  endif
+  cli_link += {'link_whole': x265_lib_link}    # static link needed on Windows
   executable(
     'x265',
     cli_sources,
